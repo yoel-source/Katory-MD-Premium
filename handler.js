@@ -259,12 +259,12 @@ const botId = this.user.jid
 const primaryBotId = chat.primaryBot
 if (name !== "group-banchat.js" && chat?.isBanned && !isROwner) {
 if (!primaryBotId || primaryBotId === botId) {
-const aviso = `ꕥ El bot *${botname}* está desactivado en este grupo\n\n> ✦ Un *administrador* puede activarlo con el comando:\n> » *${usedPrefix}bot on*`.trim()
+const aviso = `⚽ El bot *${botname}* está desactivado en este grupo\n\n» Un *administrador* puede activarlo con:\n» ${usedPrefix}bot on`.trim()
 await m.reply(aviso)
 return
 }}
 if (m.text && user.banned && !isROwner) {
-const mensaje = `ꕥ Estas baneado/a, no puedes usar comandos en este bot!\n\n> ● *Razón ›* ${user.bannedReason}\n\n> ● Si este Bot es cuenta oficial y tienes evidencia que respalde que este mensaje es un error, puedes exponer tu caso con un moderador.`.trim()
+const mensaje = `🔴 Estás baneado/a, no puedes usar comandos\n\n» Razón: ${user.bannedReason}\n\n» Si crees que es un error, contacta a soporte.`.trim()
 if (!primaryBotId || primaryBotId === botId) {
 m.reply(mensaje)
 return
@@ -273,7 +273,7 @@ const adminMode = chat.modoadmin || false
 const wa = plugin.botAdmin || plugin.admin || plugin.group || plugin || noPrefix || pluginPrefix || m.text.slice(0, 1) === pluginPrefix || plugin.command
 if (adminMode && !isOwner && m.isGroup && !isAdmin && wa) return
 if (plugin.rowner && plugin.owner && !(isROwner || isOwner)) {
-fail("owner", m, this)
+fail("rowner", m, this)
 continue
 }
 if (plugin.rowner && !isROwner) {
@@ -363,24 +363,22 @@ console.log(m.message)
 
 global.dfail = (type, m, conn) => {
 const msg = {
-rowner: `*ᐛ👑* Está funcion solo puede ser usada por mi *creador.*
-> ✰ 𝐃𝐞𝐬𝐜𝐨𝐧𝐨𝐬𝐢𝐝𝐨 𝐗𝐳𝐬𝐲 (•̀ᴗ•́)و`, 
-owner: `*ᐛ👑* Está funcion solo puede ser usada por mi *creador.*
-> ✰ 𝐃𝐞𝐬𝐜𝐨𝐧𝐨𝐬𝐢𝐝𝐨 𝐗𝐳𝐬𝐲 (•̀ᴗ•́)و`, 
-mods: `*ᐛ👑* Está funcion solo puede ser usada por mi *creador.*
-> ✰ 𝐃𝐞𝐬𝐜𝐨𝐧𝐨𝐬𝐢𝐝𝐨 𝐗𝐳𝐬𝐲 (•̀ᴗ•́)و`, 
-premium: `*ᐛ👑* Está funcion solo puede ser usada por los ciudadanos amigos del rey.`, 
-group: `*ᐛ👑* Está funcion encantada solo puede ser usada en reinos de poder *(grupos).*`,
-private: `*ᐛ👑* Está funcion encantada solo puede ser ejecutada en mi casa *(chat privado).*`,
-admin: `*ᐛ👑* Está funcion encantada solo puede ser ejecutada por las personas más importantes del reino *(grupo).*`, 
-botAdmin: `*ᐛ👑* Está funcion encantada solo puede ser ejecutada si yo soy una de las princesas de este reino *(grupo).*`,
-restrict: `*ᐛ👑* Está funcion encantada fue desactivada por mi padre *(creador).*`
+rowner: `⚽ *Isagi Yoichi Bot* - Acceso Denegado\n\n» Esta función es exclusiva para mi creador\n» 👑 Creador: DuarteXV`,
+owner: `⚽ *Isagi Yoichi Bot* - Acceso Denegado\n\n» Esta función es exclusiva para mi creador\n» 👑 Creador: DuarteXV`,
+mods: `⚽ *Isagi Yoichi Bot* - Acceso Denegado\n\n» Esta función es exclusiva para moderadores autorizados`,
+premium: `⚽ *Isagi Yoichi Bot* - Acceso Premium\n\n» Necesitas 🔵 Blue-Lock-Points premium para usar esta función`,
+group: `⚽ *Isagi Yoichi Bot* - Fuera de Lugar\n\n» Este comando solo funciona en grupos`,
+private: `⚽ *Isagi Yoichi Bot* - Lugar Incorrecto\n\n» Este comando solo funciona en chat privado`,
+admin: `⚽ *Isagi Yoichi Bot* - Permisos Insuficientes\n\n» Necesitas ser administrador del grupo`,
+botAdmin: `⚽ *Isagi Yoichi Bot* - Necesito Privilegios\n\n» Necesito ser administrador para ejecutar este comando`,
+restrict: `⚽ *Isagi Yoichi Bot* - Función Restringida\n\n» Esta función está desactivada por el desarrollador`
 }[type]
 if (msg) return conn.reply(m.chat, msg, m, rcanal).then(_ => m.react('✖️'))
 }
+
 let file = global.__filename(import.meta.url, true)
 watchFile(file, async () => {
 unwatchFile(file)
-console.log(chalk.magenta("Se actualizo 'handler.js'"))
+console.log(chalk.blueBright("🔄 Se actualizó 'handler.js' - Isagi Yoichi Bot"))
 if (global.reloadHandler) console.log(await global.reloadHandler())
 })
