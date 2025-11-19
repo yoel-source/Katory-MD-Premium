@@ -1,47 +1,60 @@
 import fs from 'fs'
 import { join } from 'path'
 
-// Función para obtener nombre y banner del bot según la sesión/config
+// Función para obtener configuración del bot - visión táctica completa
 function getBotConfig(conn) {
   let nombreBot = typeof botname !== 'undefined' ? botname : 'Yotsuba Nakano'
   let bannerFinal = 'https://qu.ax/zRNgk.jpg'
 
   const botActual = conn.user?.jid?.split('@')[0]?.replace(/\D/g, '')
   const configPath = join('./JadiBots', botActual || '', 'config.json')
+  
+  // Lectura precisa como el pase de Isagi
   if (botActual && fs.existsSync(configPath)) {
     try {
       const config = JSON.parse(fs.readFileSync(configPath))
       if (config.name) nombreBot = config.name
       if (config.banner) bannerFinal = config.banner
-    } catch {}
+    } catch (e) {
+      // Silencio táctico - sin errores visibles
+    }
   }
   return { nombreBot, bannerFinal }
 }
 
-// ENVÍO DE DESPEDIDA AUTOMÁTICA (evento de salida)
+// SISTEMA DE DESPEDIDA - DEFENSA PERFECTA
 export async function sendBye(conn, m) {
   const chat = global.db.data.chats[m.chat]
-  // Activado por defecto si nunca se configuró
   if (!chat) return
+  
+  // Activación por defecto - filosofía ofensiva
   const isByeEnabled = chat.bye !== undefined ? chat.bye : true
   if (!isByeEnabled) return
 
-  let taguser = '@' + m.sender.split('@')[0]
+  const taguser = '@' + m.sender.split('@')[0]
   const { nombreBot, bannerFinal } = getBotConfig(conn)
-  const devby = `${nombreBot}, ${textbot}`
+  const devby = `${nombreBot} - Sistema Defensivo`
 
-  const despedida =
-    `👋 BYE 👋\n\n` +
-    `🌟 ${taguser}\n\n` +
-    `💫 Esperamos verte de vuelta en este mundo mágico.\n\n` +
-    `> Si necesitas ayuda, usa *#help*.`
+  const despedida = 
+`⚽ *PARTIDA FINALIZADA*
 
+🎯 ${taguser} ha abandonado el campo
+
+💫 *Análisis táctico:*
+▸ Jugador retirado del encuentro
+▸ Esperamos tu regreso para el próximo partido
+▸ Mientras tanto, entrena tu visión de juego
+
+> Usa *${usedPrefix}help* para ver mis movimientos disponibles`
+
+  // Gol de despedida perfecto
   await conn.sendMessage(m.chat, {
     text: despedida,
     contextInfo: {
       mentionedJid: [m.sender],
       externalAdReply: {
         title: devby,
+        body: 'Sistema de despedida - Modo Isagi',
         sourceUrl: 'https://whatsapp.com/',
         mediaType: 1,
         renderLargerThumbnail: true,
@@ -51,26 +64,34 @@ export async function sendBye(conn, m) {
   })
 }
 
-// COMANDO #bye (activar/desactivar)
+// COMANDO PRINCIPAL - CONTROL TÁCTICO
 const handler = async (m, { conn, command, args, usedPrefix, isAdmin, isOwner }) => {
+  
+  // MODO PRUEBA - ENTRENAMIENTO DE VISIÓN
   if (command === 'testbye') {
-    // Test: siempre envía el mensaje, aunque esté desactivado
-    let taguser = '@' + m.sender.split('@')[0]
+    const taguser = '@' + m.sender.split('@')[0]
     const { nombreBot, bannerFinal } = getBotConfig(conn)
-    const devby = `${nombreBot} - TextBot`
+    const devby = `${nombreBot} - Entrenamiento Táctico`
 
-    const despedida =
-      `👋 BYE 👋\n\n` +
-      `🌟 ${taguser}\n\n` +
-      `💫 Esperamos verte de vuelta en este mundo mágico.\n\n` +
-      `> Si necesitas ayuda, usa *#help*.`
+    const testMsg = 
+`🎯 *SIMULACIÓN DE DESPEDIDA*
+
+🌟 ${taguser} está probando el sistema defensivo
+
+⚽ *Resultado del análisis:*
+▸ Mensaje de despedida: ✅ OPERATIVO
+▸ Sistema de detección: ✅ ACTIVADO
+▸ Precisión Isagi: ✅ MÁXIMA
+
+> Prueba completada - Todo en orden capitán`
 
     await conn.sendMessage(m.chat, {
-      text: despedida,
+      text: testMsg,
       contextInfo: {
         mentionedJid: [m.sender],
         externalAdReply: {
           title: devby,
+          body: 'Prueba de sistema - Visión periférica',
           sourceUrl: 'https://whatsapp.com/',
           mediaType: 1,
           renderLargerThumbnail: true,
@@ -81,29 +102,109 @@ const handler = async (m, { conn, command, args, usedPrefix, isAdmin, isOwner })
     return
   }
 
-  // Solo admins/owner pueden activar/desactivar
-  if (!(isAdmin || isOwner)) return conn.reply(m.chat, '🤨 Solo los administradores pueden activar o desactivar la despedida.\n\n- Deja de intentar lo que nunca podrás baboso', m, rcanal)
+  // SOLO ESTRATEGAS (ADMINS) PUEDEN MODIFICAR
+  if (!(isAdmin || isOwner)) {
+    return conn.reply(m.chat, 
+`❌ *FALTA AUTORIZACIÓN*
 
-  const chat = global.db.data.chats[m.chat]
-  if (!chat) return
-  let isByeEnabled = chat.bye !== undefined ? chat.bye : true
+Solo los estrategas del equipo pueden modificar esta función.
 
-  if (args[0] === 'on' || args[0] === 'enable') {
-    if (isByeEnabled) return conn.reply(m.chat, `👑 la función *bye* ya estaba *activada*.`, m, rcanal)
-    isByeEnabled = true
-  } else if (args[0] === 'off' || args[0] === 'disable') {
-    if (!isByeEnabled) return conn.reply(m.chat, `👑 la función *bye* ya estaba *desactivada*.`, m, rcanal)
-    isByeEnabled = false
-  } else {
-    return conn.reply(
-      m.chat,
-      `👑 Los admins pueden activar o desactivar la función *${command}* utilizando:\n\n💜 *${command}* enable\n💜 *${command}* disable\n\n🛠 Estado actual » *${isEnable ? '✓ Activado' : '✗ Desactivado'}*`,
+🎯 *Requisito:* Rol de administrador
+⚽ *Tu movimiento:* Denegado
+
+> Desarrolla tu visión de juego primero, novato.`,
       m
     )
   }
 
-  chat.bye = isByeEnabled
-  return conn.reply(m.chat, `la función *despedida* fue *${isByeEnabled ? 'activada' : 'desactivada'}* para este grupo.`, m, rcanal)
+  const chat = global.db.data.chats[m.chat]
+  if (!chat) return
+  
+  let isByeEnabled = chat.bye !== undefined ? chat.bye : true
+  const action = args[0]?.toLowerCase()
+
+  // ACTIVAR SISTEMA DEFENSIVO
+  if (action === 'on' || action === 'enable') {
+    if (isByeEnabled) {
+      return conn.reply(m.chat, 
+`🛡️ *DEFENSA ACTIVA*
+
+El sistema de despedida ya está operativo.
+
+🎯 *Estado actual:* Defensa máxima
+⚽ *Estrategia:* Detección automática activada
+
+> No necesitas reforzar lo que ya es perfecto.`,
+        m
+      )
+    }
+    chat.bye = true
+    return conn.reply(m.chat,
+`✅ *SISTEMA ACTIVADO*
+
+Defensa de despedidas ahora operativa.
+
+🎯 *Nueva estrategia:*
+▸ Detección automática: ACTIVADA
+▸ Mensajes personalizados: EN MARCHA
+▸ Precisión Isagi: MÁXIMA
+
+⚽ *Filosofía:* "Cada salida merece un gol de despedida"`,
+      m
+    )
+  }
+
+  // DESACTIVAR SISTEMA
+  if (action === 'off' || action === 'disable') {
+    if (!isByeEnabled) {
+      return conn.reply(m.chat,
+`🔓 *DEFENSA RELAJADA*
+
+El sistema de despedida ya estaba inactivo.
+
+🎯 *Estado actual:* Modo ataque puro
+⚽ *Estrategia:* Sin mensajes automáticos
+
+> La portería está abierta, pero no hay peligro.`,
+        m
+      )
+    }
+    chat.bye = false
+    return conn.reply(m.chat,
+`🔄 *SISTEMA DESACTIVADO*
+
+Defensa de despedidas ahora inactiva.
+
+🎯 *Nueva estrategia:*
+▸ Detección automática: DESACTIVADA
+▸ Mensajes personalizados: PAUSADOS
+▸ Modo actual: Ataque continuo
+
+⚽ *Filosofía:* "A veces, el silencio es la mejor despedida"`,
+      m
+    )
+  }
+
+  // ESTADO ACTUAL - VISIÓN COMPLETA
+  const status = isByeEnabled ? '🛡️ *DEFENSA ACTIVA*' : '⚽ *MODO ATAQUE*'
+  return conn.reply(m.chat,
+`🎯 *SISTEMA DE DESPEDIDA - MODO ISAGI*
+
+${status}
+
+*Comandos disponibles:*
+▢ ${usedPrefix + command} on » Activar defensa automática
+▢ ${usedPrefix + command} off » Desactivar sistema
+▢ ${usedPrefix}testbye » Probar mensaje de despedida
+
+*Estrategia actual:*
+${isByeEnabled ? 
+'▸ Detección automática: ✅ ACTIVADA\n▸ Mensajes: ✅ EN MARCHA\n▸ Precisión: ✅ MÁXIMA' : 
+'▸ Detección automática: ❌ INACTIVA\n▸ Mensajes: ❌ PAUSADOS\n▸ Modo: ⚽ ATAQUE PURO'}
+
+⚽ *Filosofía:* "Cada movimiento debe ser calculado con precisión quirúrgica"`,
+    m
+  )
 }
 
 handler.help = ['bye', 'testbye']
