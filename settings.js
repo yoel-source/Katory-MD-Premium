@@ -44,7 +44,7 @@ global.group = "https://chat.whatsapp.com/IsagiYoichiBot"
 global.community = "https://whatsapp.com/channel/BlueLockCommunity"
 global.channel = "https://whatsapp.com/channel/IsagiYoichiUpdates"
 global.github = "https://github.com/DuarteXV/Isagi-Yoichi-Bot"
-global.gmail = "duartexv.dev@gmail.com"
+global.gmail = "duartexv.ofc@gmail.com"
 global.ch = {
     ch1: "120363421036863665@newsletter",
     updates: "IsagiYoichiUpdates@newsletter"
