@@ -3,49 +3,64 @@ const linkRegex = /(https?:\/\/\S+|www\.\S+|\b[\w\d\-.]+\.(com|net|org|gg|me|xyz
 
 const handler = async (m, { conn, usedPrefix, command, args, isAdmin, isOwner }) => {
   const chat = global.db.data.chats[m.chat]
-  // Estado por defecto: activado si no existe
-  let isAntiLink = chat && typeof chat.antienlace !== 'undefined' ? chat.antienlace : true
+  // Estado por defecto: activado si no existe - visión de juego perfecta
+  let isAntiLink = chat?.antienlace ?? true
 
   // Comando para activar/desactivar antienlace (solo admins/owner)
   if (['antienlace', 'antilink'].includes(command)) {
     if (!(isAdmin || isOwner)) {
-      return conn.reply(m.chat, '🤨 Solo los administradores pueden activar o desactivar el antienlace.', m, rcanal)
+      return conn.reply(m.chat, '❌ *Falta técnica*: Solo administradores pueden modificar esta función', m)
     }
-    if (args[0] === 'on' || args[0] === 'enable') {
-      if (isAntiLink) return conn.reply(m.chat, `💜 La función *${command}* ya estaba *activada*.`, m, rcanal)
-      isAntiLink = true
-    } else if (args[0] === 'off' || args[0] === 'disable') {
-      if (!isAntiLink) return conn.reply(m.chat, `👑 La función *${command}* ya estaba *desactivada*.`, m, rcanal)
-      isAntiLink = false
-    } else {
-      return conn.reply(
-        m.chat,
-        `👑 Los admins pueden activar o desactivar la función *${command}* utilizando:\n\n💜 *${command}* enable\n💜 *${command}* disable\n\n🛠 Estado actual » *${isEnable ? '✓ Activada' : '✗ Desactivada'}*`,
-        m, rcanal
-      )
+    
+    const action = args[0]?.toLowerCase()
+    
+    if (action === 'on' || action === 'enable') {
+      if (isAntiLink) return conn.reply(m.chat, '⚡ *Ya estaba activado* - Visión periférica detectó el estado actual', m)
+      chat.antienlace = true
+      return conn.reply(m.chat, '✅ *Antienlace activado* - Defensa impenetrable activada en el grupo', m)
+    } 
+    
+    if (action === 'off' || action === 'disable') {
+      if (!isAntiLink) return conn.reply(m.chat, '🔓 *Ya estaba desactivado* - Portería abierta pero sin peligro', m)
+      chat.antienlace = false
+      return conn.reply(m.chat, '🔄 *Antienlace desactivado* - Modo ataque activado, enlaces permitidos', m)
     }
-    chat.antienlace = isAntiLink
-    return conn.reply(m.chat, `👑 La función *${command}* fue *${isAntiLink ? 'activada' : 'desactivada'}* para este grupo.`, m, rcanal)
+    
+    // Mostrar estado actual con estilo Isagi
+    const status = isAntiLink ? '🛡️ *DEFENSA ACTIVA*' : '⚽ *ATAQUE PERMITIDO*'
+    return conn.reply(m.chat, `
+🎯 *SISTEMA ANTILINK - MODO ISAGI*
+
+${status}
+
+*Comandos disponibles:*
+▢ ${usedPrefix + command} on » Activar defensa
+▢ ${usedPrefix + command} off » Desactivar sistema
+
+*Filosofía:* "Eliminar enlaces no deseados con precisión quirúrgica"
+    `.trim(), m)
   }
 }
 
-// Detectar enlaces y eliminar mensaje si antienlace está activado
+// Detección de enlaces con precisión de Isagi
 export async function detectLink(conn, m) {
   const chat = global.db.data.chats[m.chat]
-  const isAntiLink = chat && typeof chat.antienlace !== 'undefined' ? chat.antienlace : true
+  const isAntiLink = chat?.antienlace ?? true
 
   // Si no está activado o es admin/owner, ignorar
-  if (!isAntiLink) return
-  if (m.isGroup && (m.isAdmin || m.isOwner)) return
+  if (!isAntiLink || (m.isGroup && (m.isAdmin || m.isOwner))) return
 
-  // Si el mensaje contiene un enlace
+  // Patrón de enlaces mejorado - visión completa del campo
+  const linkRegex = /https?:\/\/(www\.)?[-a-zA-Z0-9@:%._+~#=]{1,256}\.[a-zA-Z0-9()]{1,6}\b([-a-zA-Z0-9()@:%_+.~#?&//=]*)/gi
+
   if (linkRegex.test(m.text)) {
-    // Responder primero
-    await conn.sendMessage(m.chat, { text: '🤨 No envíes enlace si no quieres que te eliminé.' }, { quoted: m })
-    // Borrar el mensaje original
-    await conn.sendMessage(m.chat, {
-      delete: m.key
-    })
+    // Reacción inmediata - contraataque veloz
+    await conn.sendMessage(m.chat, { 
+      text: '❌ *Enlace detectado* - Mi visión predice cada movimiento\n¡Eliminando amenaza!' 
+    }, { quoted: m })
+    
+    // Eliminación precisa - gol decisivo
+    await conn.sendMessage(m.chat, { delete: m.key })
   }
 }
 
