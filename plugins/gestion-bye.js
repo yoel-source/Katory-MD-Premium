@@ -3,7 +3,7 @@ import { join } from 'path'
 
 // Función para obtener configuración del bot - visión táctica completa
 function getBotConfig(conn) {
-  let nombreBot = typeof botname !== 'undefined' ? botname : 'Yotsuba Nakano'
+  let nombreBot = typeof botname !== 'undefined' ? botname : 'Isagi Yoichi'
   let bannerFinal = 'https://qu.ax/zRNgk.jpg'
 
   const botActual = conn.user?.jid?.split('@')[0]?.replace(/\D/g, '')
